@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marquette Method Tracker — Postpartum/Breastfeeding TTA</title>
+<style>
+  :root{
+    --bg:#faf9f7; --card:#ffffff; --ink:#2d2a26; --muted:#8a857d;
+    --green:#2e7d4f; --green-bg:#e7f3ec; --red:#b3382c; --red-bg:#fbeae8;
+    --yellow:#9a7b1c; --yellow-bg:#faf3dc; --gray-bg:#f0eeea;
+    --accent:#5b4a8a; --accent-bg:#efeaf8; --border:#e3e0da;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  header{background:var(--card);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  header h1{font-size:1.15rem;font-weight:650}
+  header .sub{color:var(--muted);font-size:.85rem}
+  nav{display:flex;gap:4px;padding:10px 16px;flex-wrap:wrap}
+  nav button{border:1px solid var(--border);background:var(--card);padding:7px 14px;border-radius:20px;cursor:pointer;font-size:.9rem;color:var(--ink)}
+  nav button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  main{max-width:880px;margin:0 auto;padding:12px 16px 60px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:14px}
+  .card h2{font-size:1rem;font-weight:650;margin-bottom:10px}
+  .status-banner{border-radius:12px;padding:20px;margin-bottom:14px;border:1px solid var(--border)}
+  .status-banner .big{font-size:1.4rem;font-weight:700}
+  .status-banner .why{font-size:.92rem;margin-top:6px}
+  .st-fertile{background:var(--red-bg);color:var(--red)}
+  .st-infertile{background:var(--green-bg);color:var(--green)}
+  .st-caution{background:var(--yellow-bg);color:var(--yellow)}
+  .st-unknown{background:var(--gray-bg);color:var(--muted)}
+  label{display:block;font-size:.82rem;color:var(--muted);margin:10px 0 3px}
+  select,input[type=date],input[type=number],textarea{width:100%;padding:8px;border:1px solid var(--border);border-radius:8px;font-size:.95rem;background:#fff;color:var(--ink)}
+  textarea{resize:vertical;min-height:50px}
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  .row>div{flex:1;min-width:140px}
+  .btn{background:var(--accent);color:#fff;border:none;padding:10px 18px;border-radius:8px;cursor:pointer;font-size:.95rem;margin-top:12px}
+  .btn.secondary{background:var(--card);color:var(--ink);border:1px solid var(--border)}
+  .btn.danger{background:var(--red)}
+  .pillgroup{display:flex;gap:6px;flex-wrap:wrap}
+  .pill{border:1px solid var(--border);background:#fff;padding:8px 14px;border-radius:20px;cursor:pointer;font-size:.9rem}
+  .pill.sel-L{background:var(--green-bg);border-color:var(--green);color:var(--green);font-weight:650}
+  .pill.sel-H{background:var(--yellow-bg);border-color:var(--yellow);color:var(--yellow);font-weight:650}
+  .pill.sel-P{background:var(--red-bg);border-color:var(--red);color:var(--red);font-weight:650}
+  .pill.sel-generic{background:var(--accent-bg);border-color:var(--accent);color:var(--accent);font-weight:650}
+  table{width:100%;border-collapse:collapse;font-size:.85rem}
+  th,td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--border)}
+  th{color:var(--muted);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.03em}
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
+  .cal .dow{font-size:.7rem;color:var(--muted);text-align:center;padding:2px}
+  .day{border-radius:8px;padding:5px 4px;min-height:54px;font-size:.72rem;border:1px solid var(--border);background:#fff;cursor:pointer;position:relative}
+  .day .num{font-weight:650;font-size:.78rem}
+  .day .mr{position:absolute;top:4px;right:5px;font-weight:700}
+  .day .tags{margin-top:2px;line-height:1.25}
+  .day.f{background:var(--red-bg);border-color:#e8c4bf}
+  .day.i{background:var(--green-bg);border-color:#bedccb}
+  .day.c{background:var(--yellow-bg);border-color:#e6d9a8}
+  .day.u{background:var(--gray-bg)}
+  .day.future{opacity:.45;cursor:default}
+  .day.today{outline:2px solid var(--accent)}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);margin-top:10px}
+  .legend span::before{content:"●";margin-right:4px}
+  .lg-f::before{color:#d98c83}.lg-i::before{color:#7cbb98}.lg-c::before{color:#d9bd62}.lg-u::before{color:#c9c5be}
+  .muted{color:var(--muted);font-size:.85rem}
+  .warn{background:var(--yellow-bg);border:1px solid #e6d9a8;border-radius:8px;padding:10px 12px;font-size:.85rem;color:var(--yellow);margin-top:10px}
+  .footer-note{font-size:.75rem;color:var(--muted);max-width:880px;margin:0 auto;padding:0 16px 30px}
+  .calhead{display:flex;justify-content:space-between;align-items:center}
+  .calhead button{border:1px solid var(--border);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer}
+  .proto p, .proto li{font-size:.9rem;margin-bottom:8px}
+  .proto ol,.proto ul{padding-left:20px}
+  .proto h3{font-size:.92rem;margin:14px 0 6px}
+  dialog{border:1px solid var(--border);border-radius:12px;padding:20px;max-width:420px;width:92%}
+  dialog::backdrop{background:rgba(0,0,0,.35)}
+  .checkline{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:.92rem}
+  .checkline input{width:auto}
+</style>
+</head>
+<body>
+<header>
+  <h1>Marquette Method Tracker</h1>
+  <span class="sub">Postpartum / breastfeeding · avoiding pregnancy (TTA)</span>
+</header>
+<nav id="nav">
+  <button data-tab="today" class="active">Today</button>
+  <button data-tab="dashboard">Dashboard</button>
+  <button data-tab="calendar">Calendar</button>
+  <button data-tab="cycles">Cycles</button>
+  <button data-tab="data">Data</button>
+  <button data-tab="monitor">Monitor</button>
+  <button data-tab="protocol">Protocol</button>
+</nav>
+<main>
+  <section id="tab-today"></section>
+  <section id="tab-dashboard" style="display:none"></section>
+  <section id="tab-calendar" style="display:none"></section>
+  <section id="tab-cycles" style="display:none"></section>
+  <section id="tab-data" style="display:none"></section>
+  <section id="tab-monitor" style="display:none"></section>
+  <section id="tab-protocol" style="display:none"></section>
+</main>
+<div class="footer-note">
+  This tool implements the published Marquette Method postpartum/breastfeeding protocol
+  (Bouchard, Fehring &amp; Schneider 2013; Schneider, Fehring &amp; Bouchard 2023). It is an educational aid,
+  not medical advice, and is not a substitute for instruction by a certified Marquette Method instructor or
+  consultation with a healthcare provider. No method of family planning is 100% effective.
+</div>
+
+<dialog id="dayDialog"></dialog>
+
+<script>
+/* ============================ ENGINE START ============================ */
+/*
+ Marquette Method engine — ClearBlue Fertility Monitor, TTA.
+ Sources (published protocol):
+ - Bouchard, Fehring, Schneider (2013) JABFM 26(1):35-44, Table 1:
+   Cycle 0 (amenorrhea): 20-day artificial monitor cycles; test every other day,
+   daily once High appears; AVOID on High and Peak days and 3 full days after the last Peak day.
+ - Schneider, Fehring, Bouchard (2023) Linacre Q 90(2):182-193 (revised protocol):
+   test daily for 10 days in cycle 0; after menses returns, fertility begins
+   day 10 (cycle 1), day 9 (c2), day 8 (c3), day 7 (c4), day 6 (c5 onward),
+   OR the first High day if earlier; optional evening LH test from day 6.
+ - Regular-cycle Marquette algorithm (after 6 post-menses cycles):
+   fertile window starts on the EARLIER of day 6 or (earliest Peak of last 6 cycles - 6);
+   ends 3 full days after the last Peak day.
+ Conservative additions (flagged as caution, not protocol):
+ - If Highs occur with no Peak, remain "fertile/caution" until 3 full days after the last High
+   followed by a Low reading.
+ - Untested days during cycle 0 are infertile only if within the every-other-day Low cadence
+   (gap of 1 day after a Low); longer gaps are flagged caution.
+*/
+
+const ENGINE = (() => {
+
+  const DAY = 86400000;
+  const d2s = d => {
+    const x = new Date(d);
+    return x.getFullYear() + "-" + String(x.getMonth()+1).padStart(2,"0") + "-" + String(x.getDate()).padStart(2,"0");
+  };
+  const s2d = s => new Date(s + "T12:00:00");
+  const addDays = (s, n) => d2s(new Date(s2d(s).getTime() + n*DAY));
+  const diffDays = (a, b) => Math.round((s2d(b) - s2d(a)) / DAY);
+
+  // entries: { 'YYYY-MM-DD': {monitor:'L'|'H'|'P'|null, lh:'pos'|'neg'|null,
+  //            bleeding:0|1|2|3, newCycle:bool, intercourse:bool, notes:string } }
+  // settings: { startDate:'YYYY-MM-DD', resetInterval: 10|20 }
+
+  function sortedDates(entries) {
+    return Object.keys(entries).sort();
+  }
+
+  // Split timeline into cycles using explicit newCycle markers.
+  // Returns array of {num, start, end(exclusive date string or null)}; cycle 0 = before first marker.
+  function getCycles(entries, settings, todayStr) {
+    const markers = sortedDates(entries).filter(d => entries[d] && entries[d].newCycle);
+    const start0 = settings.startDate || (sortedDates(entries)[0] || todayStr);
+    const cycles = [];
+    let prev = start0, num = 0;
+    for (const m of markers) {
+      if (m <= prev && num === 0 && m === start0) { /* marker on first day: cycle 1 starts immediately */ }
+      cycles.push({ num, start: prev, end: m });
+      prev = m; num++;
+    }
+    cycles.push({ num, start: prev, end: null });
+    return cycles;
+  }
+
+  function cycleForDate(cycles, dateStr) {
+    for (let i = cycles.length - 1; i >= 0; i--) {
+      const c = cycles[i];
+      if (dateStr >= c.start && (c.end === null || dateStr < c.end)) return c;
+    }
+    return cycles[0];
+  }
+
+  // Fertile-window start day-of-cycle for post-menses cycles (1-indexed cycle number).
+  function fwStartDay(cycleNum, earliestPeakDayLast6) {
+    if (cycleNum <= 0) return null;                  // cycle 0: no calendar rule
+    let rule;
+    if (cycleNum === 1) rule = 10;
+    else if (cycleNum === 2) rule = 9;
+    else if (cycleNum === 3) rule = 8;
+    else if (cycleNum === 4) rule = 7;
+    else rule = 6;                                   // cycle 5 onward
+    if (cycleNum >= 7 && earliestPeakDayLast6) {
+      rule = Math.min(rule, Math.max(1, earliestPeakDayLast6 - 6));
+    }
+    return rule;
+  }
+
+  // Earliest peak day-of-cycle among completed cycles in window of last 6 before cycleNum.
+  function earliestPeakLast6(entries, cycles, cycleNum) {
+    const prior = cycles.filter(c => c.num >= 1 && c.num < cycleNum).slice(-6);
+    let earliest = null;
+    for (const c of prior) {
+      const end = c.end;
+      for (let d = c.start; end && d < end; d = addDays(d, 1)) {
+        const e = entries[d];
+        if (e && e.monitor === "P") {
+          const doc = diffDays(c.start, d) + 1;
+          if (earliest === null || doc < earliest) earliest = doc;
+          break;
+        }
+      }
+    }
+    return earliest;
+  }
+
+  // Core: compute per-day status for every day from start to todayStr.
+  // status: 'fertile' | 'infertile' | 'caution' | 'unknown'
+  function computeStatuses(entries, settings, todayStr) {
+    const out = {};
+    const start = settings.startDate || sortedDates(entries)[0];
+    if (!start) return out;
+    const cycles = getCycles(entries, settings, todayStr);
+
+    // Pre-scan: for each date, note monitor reading
+    const allDays = [];
+    for (let d = start; d <= todayStr; d = addDays(d, 1)) allDays.push(d);
+
+    // Track state machine per cycle
+    for (const cyc of cycles) {
+      const cEnd = cyc.end && cyc.end <= todayStr ? cyc.end : addDays(todayStr, 1);
+      if (cyc.start > todayStr) continue;
+      const isC0 = cyc.num === 0;
+      const epl6 = cyc.num >= 7 ? earliestPeakLast6(entries, cycles, cyc.num) : null;
+      const fwDay = fwStartDay(cyc.num, epl6);
+
+      let lastPeak = null;        // date of most recent Peak
+      let lastHigh = null;        // date of most recent High (or auto-high Peak)
+      let inFertile = false;      // currently inside an open fertile window (post-menses logic)
+      let peakClosed = false;     // peak+3 completed this cycle
+      let lastReading = null;     // {date, val}
+
+      for (let d = cyc.start; d < cEnd; d = addDays(d, 1)) {
+        const e = entries[d] || {};
+        const m = e.monitor || null;
+        const doc = diffDays(cyc.start, d) + 1;  // day of cycle (1-indexed)
+        let status, reasons = [];
+
+        if (m === "P") { lastPeak = d; lastHigh = d; }
+        else if (m === "H") { lastHigh = d; }
+        // LH strip positive treated like a Peak (it detects the same LH surge)
+        if (e.lh === "pos") { lastPeak = lastPeak && lastPeak > d ? lastPeak : d; reasons.push("Positive LH strip — treated as Peak."); }
+
+        const sincePeak = lastPeak ? diffDays(lastPeak, d) : null;
+        const sinceHigh = lastHigh ? diffDays(lastHigh, d) : null;
+
+        if (isC0) {
+          // ----- Cycle 0: amenorrhea protocol -----
+          if (m === "H" || m === "P") {
+            status = "fertile";
+            reasons.push(m === "P" ? "Peak reading — LH surge detected." : "High reading — estrogen rise detected.");
+          } else if (lastPeak && sincePeak <= 3) {
+            status = "fertile";
+            reasons.push("Within 3 full days after the last Peak day (count of 3 rule).");
+          } else if (lastHigh && !lastPeak && sinceHigh <= 3) {
+            status = "caution";
+            reasons.push("High reading without a Peak in the last 3 days — conservative caution (possible missed LH surge).");
+          } else if (m === "L") {
+            status = "infertile";
+            reasons.push("Low reading — low estrogen, infertile by protocol.");
+          } else if (m === null) {
+            // untested day: OK if previous day (or day before) was a Low and no High since
+            const prevD = addDays(d, -1), prev2 = addDays(d, -2);
+            const prevE = entries[prevD], prev2E = entries[prev2];
+            const recentLow = (prevE && prevE.monitor === "L") || (prev2E && prev2E.monitor === "L" && !prevE);
+            if (recentLow && (!lastHigh || (lastPeak && sincePeak > 3) || (sinceHigh !== null && sinceHigh > 3))) {
+              status = "infertile";
+              reasons.push("No test today; most recent reading was Low (every-other-day testing cadence).");
+            } else {
+              status = "caution";
+              reasons.push("No monitor reading and no recent Low — test before relying on this day.");
+            }
+          }
+          if (e.bleeding >= 2) {
+            reasons.push("Moderate/heavy bleeding — if this is the first period, mark 'first day of new cycle' to switch to post-menses rules.");
+            if (status === "infertile") status = "caution";
+          }
+        } else {
+          // ----- Post-menses cycles -----
+          const fwOpenByCal = doc >= fwDay;
+          const fwOpenByHigh = lastHigh !== null && !peakClosed;
+          if (lastPeak && sincePeak > 3) peakClosed = true;
+
+          if (peakClosed) {
+            // luteal phase: infertile regardless of stray highs (flag them)
+            if (m === "H" || m === "P") {
+              status = "caution";
+              reasons.push("High/Peak after the Peak+3 window — unusual; consider continuing to abstain and retest.");
+              if (m === "P") { peakClosed = false; } // new surge: reopen conservatively
+            } else {
+              status = "infertile";
+              reasons.push("Post-ovulation: 3 full days after the last Peak have passed.");
+            }
+            // long luteal warning
+            if (lastPeak && diffDays(lastPeak, d) > 19) {
+              reasons.push("Luteal phase exceeds 19 days — take a pregnancy test.");
+            }
+          } else if (fwOpenByCal || fwOpenByHigh) {
+            status = "fertile";
+            if (fwOpenByHigh && !fwOpenByCal) reasons.push("High reading before the calendar start day — fertility begins at first High.");
+            else reasons.push("Fertile window open (cycle " + cyc.num + ": starts day " + fwDay + (epl6 ? ", adjusted by earliest Peak − 6" : "") + ").");
+            if (lastPeak && sincePeak <= 3) reasons.push("Counting 3 full days after the last Peak (" + sincePeak + "/3).");
+            if (m === "L" && !lastPeak && lastHigh && sinceHigh >= 4) {
+              status = "caution";
+              reasons.push("Highs ended without a Peak; Low readings since. Conservative: wait 3 full days of Lows after the last High, then treat as infertile with caution.");
+            }
+            if (m === "L" && !lastPeak && lastHigh && sinceHigh >= 7) {
+              status = "infertile";
+              reasons = ["Anovulatory High wave: 7+ days of Lows since last High with no Peak. Treated as infertile (conservative consultant judgment — stay alert for new Highs)."];
+            }
+          } else {
+            // pre-fertile phase
+            if (doc <= 5 && e.bleeding >= 1) {
+              status = "infertile";
+              reasons.push("Menses days before the fertile window (day " + fwDay + ").");
+            } else if (m === "L" || m === null) {
+              status = "infertile";
+              reasons.push("Before fertile window start (day " + fwDay + " this cycle) and no High reading.");
+              if (m === null && doc >= 6) reasons.push("Monitor asks for tests from day 6 — don't skip.");
+            } else {
+              status = "fertile";
+            }
+          }
+        }
+
+        out[d] = { status, reasons, cycle: cyc.num, dayOfCycle: doc, monitor: m };
+      }
+    }
+    return out;
+  }
+
+  // Today's instruction card text
+  function todayInstruction(entries, settings, todayStr) {
+    const st = computeStatuses(entries, settings, todayStr);
+    const t = st[todayStr];
+    const cycles = getCycles(entries, settings, todayStr);
+    const cyc = cycleForDate(cycles, todayStr);
+    const e = entries[todayStr] || {};
+    const tips = [];
+
+    if (!t) return { status: "unknown", headline: "Set your start date in Data → Settings.", tips, cycle: cyc };
+
+    if (cyc.num === 0) {
+      tips.push("Cycle 0 (no period yet): keep the monitor on artificial " + settings.resetInterval + "-day cycles — reset ('m' button / new cycle) every " + settings.resetInterval + " days so it keeps asking for tests.");
+      const recent = [addDays(todayStr,-1), addDays(todayStr,-2)].map(d => entries[d]);
+      const anyHigh = Object.keys(entries).some(d => d <= todayStr && entries[d].monitor === "H" && diffDays(d, todayStr) <= 3);
+      if (anyHigh) tips.push("A High appeared recently — test EVERY day until you see a Peak and it resolves.");
+      else tips.push("Test first-morning urine at least every other day (daily is even safer).");
+      tips.push("When your first real period arrives, tap that day and mark 'First day of new cycle'.");
+    } else {
+      tips.push("Cycle " + cyc.num + " since menses returned, day " + t.dayOfCycle + ". Test every day the monitor asks (from day 6).");
+      if (cyc.num <= 6) tips.push("Optional but recommended: a second LH strip test in the evening from day 6 until Peak.");
+    }
+    if (!e.monitor) tips.push("No monitor result logged for today yet.");
+
+    let headline;
+    if (t.status === "fertile") headline = "FERTILE — avoid intercourse today";
+    else if (t.status === "infertile") headline = "Infertile — intercourse available";
+    else if (t.status === "caution") headline = "Caution — treat as fertile / test first";
+    else headline = "Unknown — log today's monitor reading";
+
+    return { status: t.status, headline, reasons: t.reasons, tips, cycle: cyc, dayOfCycle: t.dayOfCycle };
+  }
+
+  // ----- Analytics / trend layer (advisory; does NOT change the fertile/infertile call) -----
+  function analytics(entries, settings, todayStr) {
+    const cycles = getCycles(entries, settings, todayStr);
+    const statuses = computeStatuses(entries, settings, todayStr);
+    const dates = Object.keys(entries).sort();
+
+    let lastTest = null;
+    for (let i = dates.length - 1; i >= 0; i--) {
+      const e = entries[dates[i]];
+      if (e && e.monitor) { lastTest = { date: dates[i], monitor: e.monitor, daysAgo: diffDays(dates[i], todayStr) }; break; }
+    }
+
+    const cycleStats = [];
+    for (const c of cycles) {
+      if (c.start > todayStr) continue;
+      const endExcl = c.end && c.end <= todayStr ? c.end : null;
+      const lastDay = endExcl ? addDays(endExcl, -1) : todayStr;
+      const length = endExcl ? diffDays(c.start, endExcl) : diffDays(c.start, todayStr) + 1;
+      let firstPeakDoc = null, lastPeakDoc = null, highDays = 0, peakDays = 0, testedDays = 0;
+      for (let d = c.start; d <= lastDay; d = addDays(d, 1)) {
+        const e = entries[d]; if (!e) continue;
+        if (e.monitor) testedDays++;
+        if (e.monitor === "H") highDays++;
+        const isPeak = e.monitor === "P" || e.lh === "pos";
+        if (isPeak) { peakDays++; const doc = diffDays(c.start, d) + 1; if (firstPeakDoc === null) firstPeakDoc = doc; lastPeakDoc = doc; }
+      }
+      const ovulatory = firstPeakDoc !== null;
+      const lutealPhase = (ovulatory && endExcl) ? (length - lastPeakDoc) : null;
+      cycleStats.push({ num: c.num, start: c.start, end: endExcl ? addDays(endExcl, -1) : null, ongoing: !endExcl,
+        length, firstPeakDay: firstPeakDoc, lastPeakDay: lastPeakDoc, lutealPhase, highDays, testedDays, ovulatory });
+    }
+
+    const completed = cycleStats.filter(s => s.num >= 1 && !s.ongoing);
+    const lengths = completed.map(s => s.length);
+    const luteals = completed.filter(s => s.lutealPhase != null).map(s => s.lutealPhase);
+    const peakDaysArr = completed.filter(s => s.firstPeakDay != null).map(s => s.firstPeakDay);
+    const r1 = x => x == null ? null : Math.round(x * 10) / 10;
+    const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+    const median = a => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+    const direction = a => { if (a.length < 2) return "n/a"; const h = Math.ceil(a.length / 2); const d = avg(a.slice(a.length - h)) - avg(a.slice(0, h)); return d > 1.5 ? "lengthening" : d < -1.5 ? "shortening" : "stable"; };
+
+    const curCyc = cycleForDate(cycles, todayStr);
+    const curT = statuses[todayStr];
+    const curStatus = curT ? curT.status : "unknown";
+    const curDoc = curT ? curT.dayOfCycle : null;
+    const curStat = cycleStats.find(s => s.num === curCyc.num);
+    let phase;
+    if (curCyc.num === 0) phase = "cycle0";
+    else if (curStatus === "fertile") phase = "fertile-window";
+    else if (curStat && curStat.ovulatory) phase = "post-peak";
+    else phase = "pre-fertile";
+
+    let tested = 0, longestGap = 0, gap = 0;
+    const elapsed = diffDays(curCyc.start, todayStr) + 1;
+    for (let d = curCyc.start; d <= todayStr; d = addDays(d, 1)) {
+      const e = entries[d];
+      if (e && e.monitor) { tested++; gap = 0; } else { gap++; if (gap > longestGap) longestGap = gap; }
+    }
+
+    const flags = [];
+    if (curCyc.num === 0) {
+      const c0 = cycleStats.find(s => s.num === 0);
+      if (c0 && c0.firstPeakDay != null) flags.push({ level: "alert", text: "First Peak detected during Cycle 0 — your first postpartum ovulation may be near. Expect a first period within ~2 weeks; treat now through 3 full days after the last Peak as fertile." });
+    }
+    const lastC = completed[completed.length - 1];
+    if (lastC && lastC.lutealPhase != null && lastC.lutealPhase < 10) flags.push({ level: "caution", text: "Short luteal phase (" + lastC.lutealPhase + " days) in your last cycle — common while fertility is still returning. Mention to your instructor if it continues." });
+    if (lastTest && lastTest.daysAgo >= 2) flags.push({ level: "caution", text: "No monitor reading logged in " + lastTest.daysAgo + " days — gaps reduce accuracy. Test when the monitor asks." });
+    if (longestGap >= 3 && curCyc.num >= 1) flags.push({ level: "info", text: "Longest testing gap this cycle is " + longestGap + " days. Daily testing from day 6 keeps fertile-window detection sharp." });
+    const dirLen = direction(lengths);
+    if (dirLen === "shortening") flags.push({ level: "info", text: "Cycle lengths are trending shorter — often a sign cycles are normalizing postpartum." });
+    if (dirLen === "lengthening") flags.push({ level: "info", text: "Cycle lengths are trending longer." });
+    const anov = completed.filter(s => !s.ovulatory).length;
+    if (anov >= 1) flags.push({ level: "info", text: anov + " completed cycle(s) showed no Peak (anovulatory) — expected early postpartum; keep testing through the High runs." });
+
+    return {
+      generatedFor: todayStr, hasData: dates.length > 0,
+      current: { cycle: curCyc.num, dayOfCycle: curDoc, status: curStatus, phase, startDate: curCyc.start },
+      lastTest,
+      adherence: { testedDays: tested, elapsedDays: elapsed, pct: elapsed ? Math.round(100 * tested / elapsed) : 0, longestGapDays: longestGap },
+      cycles: cycleStats, completedCount: completed.length,
+      trends: { cycleLengthAvg: r1(avg(lengths)), cycleLengthMedian: r1(median(lengths)), cycleLengthDirection: dirLen, lutealAvg: r1(avg(luteals)), peakDayAvg: r1(avg(peakDaysArr)) },
+      postpartum: { inCycle0: curCyc.num === 0, daysSinceStart: diffDays(settings.startDate || curCyc.start, todayStr) },
+      flags
+    };
+  }
+
+  return { computeStatuses, todayInstruction, analytics, getCycles, cycleForDate, fwStartDay, earliestPeakLast6, d2s, s2d, addDays, diffDays };
+})();
+/* ============================ ENGINE END ============================ */
+
+/* ============================ APP UI ============================ */
+const CONFIG = { sendEntriesTo: "johnbernardmcclorey@gmail.com" };
+const SEED = {"settings":{"startDate":null,"resetInterval":10},"entries":{}}; // __SEED__
+let COMMENTARY = {"daily":"","weekly":"","updated":""}; // __COMMENTARY__
+const LS_KEY = "marquette-tracker-v1";
+
+// Data can arrive three ways, in priority order:
+//  1. URL #fragment  (hosted-link delivery — data rides in the link, never hits the server)
+//  2. baked SEED     (standalone file built by the routine)
+//  3. localStorage   (the user's own unsent edits, always overlaid last)
+function parseFragment() {
+  try {
+    const m = (location.hash || "").match(/[#&]d=([^&]+)/);
+    if (!m) return null;
+    let b64 = decodeURIComponent(m[1]).replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch (e) { return null; }
+}
+
+let state = load();
+
+function load() {
+  const base = JSON.parse(JSON.stringify(SEED));
+  const frag = parseFragment();
+  if (frag) {
+    if (frag.settings) base.settings = frag.settings;
+    if (frag.entries) base.entries = frag.entries;
+    if (frag.commentary) COMMENTARY = frag.commentary;
+  }
+  if (!base.settings.startDate) base.settings.startDate = ENGINE.d2s(new Date());
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) {
+      const local = JSON.parse(raw);
+      if (local.settings && local.settings.startDate) base.settings = Object.assign(base.settings, local.settings);
+      base.entries = Object.assign({}, base.entries, local.entries || {});
+    }
+  } catch (e) { /* localStorage may be unavailable in some contexts */ }
+  return base;
+}
+function save() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function emailEntry(date) {
+  const e = state.entries[date] || {};
+  const dt = ENGINE.s2d(date);
+  const subj = "Marquette Entry - " + String(dt.getDate()).padStart(2,"0") + " " +
+    dt.toLocaleString("en-US",{month:"short"}) + " " + dt.getFullYear();
+  const human = [
+    "Marquette entry for " + date,
+    "",
+    "Monitor: " + ({L:"Low",H:"High",P:"Peak"}[e.monitor] || "no test"),
+    "LH strip: " + (e.lh === "pos" ? "POSITIVE" : e.lh === "neg" ? "negative" : "not done"),
+    "Bleeding: " + ["none","spotting","light/moderate","heavy"][e.bleeding || 0],
+    "First day of new cycle: " + (e.newCycle ? "YES" : "no"),
+    "Intercourse: " + (e.intercourse ? "yes" : "no"),
+    "Notes: " + (e.notes || "—"),
+    "",
+    "DATA: " + JSON.stringify({ date, monitor: e.monitor||null, lh: e.lh||null,
+      bleeding: e.bleeding||0, newCycle: !!e.newCycle, intercourse: !!e.intercourse, notes: e.notes||"" })
+  ].join("\n");
+  window.location.href = "mailto:" + CONFIG.sendEntriesTo +
+    "?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(human);
+}
+
+const todayStr = ENGINE.d2s(new Date());
+let calMonth = new Date(); calMonth.setDate(1);
+
+/* ---------- nav ---------- */
+document.getElementById("nav").addEventListener("click", ev => {
+  if (ev.target.tagName !== "BUTTON") return;
+  document.querySelectorAll("#nav button").forEach(b => b.classList.remove("active"));
+  ev.target.classList.add("active");
+  showTab(ev.target.dataset.tab);
+});
+function showTab(name) {
+  ["today","dashboard","calendar","cycles","data","monitor","protocol"].forEach(t => {
+    document.getElementById("tab-" + t).style.display = t === name ? "" : "none";
+  });
+  render(name);
+}
+
+/* ---------- Today tab ---------- */
+function renderToday() {
+  const el = document.getElementById("tab-today");
+  const info = ENGINE.todayInstruction(state.entries, state.settings, todayStr);
+  const e = state.entries[todayStr] || {};
+  const stClass = { fertile:"st-fertile", infertile:"st-infertile", caution:"st-caution", unknown:"st-unknown" }[info.status];
+
+  el.innerHTML = `
+    <div class="status-banner ${stClass}">
+      <div class="big">${info.headline}</div>
+      ${(info.reasons||[]).map(r => `<div class="why">• ${r}</div>`).join("")}
+    </div>
+    <div class="card">
+      <h2>Log today (${todayStr})</h2>
+      <label>ClearBlue monitor reading</label>
+      <div class="pillgroup" id="monPills">
+        ${["L","H","P"].map(v => `<button class="pill ${e.monitor===v?("sel-"+v):""}" data-v="${v}">${{L:"Low",H:"High",P:"Peak"}[v]}</button>`).join("")}
+        <button class="pill ${!e.monitor?"sel-generic":""}" data-v="">No test</button>
+      </div>
+      <label>Evening LH strip (optional)</label>
+      <div class="pillgroup" id="lhPills">
+        <button class="pill ${e.lh==="neg"?"sel-generic":""}" data-v="neg">Negative</button>
+        <button class="pill ${e.lh==="pos"?"sel-P":""}" data-v="pos">Positive</button>
+        <button class="pill ${!e.lh?"sel-generic":""}" data-v="">Not done</button>
+      </div>
+      <label>Bleeding</label>
+      <div class="pillgroup" id="bleedPills">
+        ${["None","Spotting","Light/Moderate","Heavy"].map((t,i) => `<button class="pill ${ (e.bleeding||0)===i?"sel-generic":""}" data-v="${i}">${t}</button>`).join("")}
+      </div>
+      <div class="checkline"><input type="checkbox" id="newCycleChk" ${e.newCycle?"checked":""}><label for="newCycleChk" style="margin:0;color:var(--ink)">First day of new cycle (period started)</label></div>
+      <div class="checkline"><input type="checkbox" id="interChk" ${e.intercourse?"checked":""}><label for="interChk" style="margin:0;color:var(--ink)">Intercourse</label></div>
+      <label>Notes</label>
+      <textarea id="notes">${e.notes||""}</textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="saveToday">Save &amp; email entry</button>
+        <button class="btn secondary" id="saveOnly">Save only</button>
+      </div>
+      <p class="muted" style="margin-top:8px">"Save &amp; email" opens your mail app with today's entry pre-filled — just tap Send. It goes to the tracking inbox and your chart updates in tomorrow's email.</p>
+    </div>
+    <div class="card">
+      <h2>Consultant guidance</h2>
+      ${info.tips.map(t => `<p class="muted" style="margin-bottom:6px">• ${t}</p>`).join("")}
+    </div>`;
+
+  wirePills("#monPills", v => updEntry(todayStr, { monitor: v || null }));
+  wirePills("#lhPills", v => updEntry(todayStr, { lh: v || null }));
+  wirePills("#bleedPills", v => updEntry(todayStr, { bleeding: parseInt(v) }));
+  document.getElementById("newCycleChk").onchange = ev => updEntry(todayStr, { newCycle: ev.target.checked });
+  document.getElementById("interChk").onchange = ev => updEntry(todayStr, { intercourse: ev.target.checked });
+  document.getElementById("saveToday").onclick = () => {
+    updEntry(todayStr, { notes: document.getElementById("notes").value });
+    emailEntry(todayStr);
+    renderToday();
+  };
+  document.getElementById("saveOnly").onclick = () => {
+    updEntry(todayStr, { notes: document.getElementById("notes").value });
+    renderToday();
+  };
+}
+function wirePills(sel, cb) {
+  document.querySelectorAll(sel + " .pill").forEach(p => {
+    p.onclick = () => { cb(p.dataset.v); renderToday(); };
+  });
+}
+function updEntry(date, patch) {
+  state.entries[date] = Object.assign({}, state.entries[date] || {}, patch);
+  // drop empty entries
+  const e = state.entries[date];
+  if (!e.monitor && !e.lh && !e.bleeding && !e.newCycle && !e.intercourse && !e.notes) delete state.entries[date];
+  save();
+}
+
+/* ---------- Calendar tab ---------- */
+function renderCalendar() {
+  const el = document.getElementById("tab-calendar");
+  const statuses = ENGINE.computeStatuses(state.entries, state.settings, todayStr);
+  const y = calMonth.getFullYear(), mo = calMonth.getMonth();
+  const monthName = calMonth.toLocaleString("default", { month: "long", year: "numeric" });
+  const firstDow = new Date(y, mo, 1).getDay();
+  const daysInMonth = new Date(y, mo + 1, 0).getDate();
+
+  let cells = "";
+  ["Su","Mo","Tu","We","Th","Fr","Sa"].forEach(d => cells += `<div class="dow">${d}</div>`);
+  for (let i = 0; i < firstDow; i++) cells += "<div></div>";
+  for (let day = 1; day <= daysInMonth; day++) {
+    const ds = `${y}-${String(mo+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+    const st = statuses[ds];
+    const e = state.entries[ds] || {};
+    const cls = st ? { fertile:"f", infertile:"i", caution:"c", unknown:"u" }[st.status] : (ds > todayStr ? "future" : "u");
+    const tags = [];
+    if (e.newCycle) tags.push("🩸 C" + (st ? st.cycle : ""));
+    else if (e.bleeding) tags.push("🩸");
+    if (e.lh === "pos") tags.push("LH+");
+    if (e.intercourse) tags.push("♥");
+    cells += `<div class="day ${cls} ${ds===todayStr?"today":""} ${ds>todayStr?"future":""}" data-date="${ds}">
+      <span class="num">${day}</span>
+      <span class="mr">${e.monitor||""}</span>
+      <div class="tags">${tags.join(" ")}${st && st.dayOfCycle ? `<div class="muted" style="font-size:.62rem">d${st.dayOfCycle}</div>` : ""}</div>
+    </div>`;
+  }
+  el.innerHTML = `
+    <div class="card">
+      <div class="calhead">
+        <button id="prevM">←</button><h2>${monthName}</h2><button id="nextM">→</button>
+      </div>
+      <div class="cal">${cells}</div>
+      <div class="legend">
+        <span class="lg-f">Fertile — avoid</span><span class="lg-i">Infertile — available</span>
+        <span class="lg-c">Caution</span><span class="lg-u">No data</span>
+      </div>
+      <p class="muted" style="margin-top:8px">Letter in corner = monitor reading (L/H/P). Tap a past day to edit it.</p>
+    </div>`;
+  document.getElementById("prevM").onclick = () => { calMonth.setMonth(calMonth.getMonth()-1); renderCalendar(); };
+  document.getElementById("nextM").onclick = () => { calMonth.setMonth(calMonth.getMonth()+1); renderCalendar(); };
+  el.querySelectorAll(".day").forEach(dv => {
+    dv.onclick = () => { if (dv.dataset.date && dv.dataset.date <= todayStr) openDayDialog(dv.dataset.date); };
+  });
+}
+
+function openDayDialog(date) {
+  const dlg = document.getElementById("dayDialog");
+  const e = state.entries[date] || {};
+  dlg.innerHTML = `
+    <h2 style="margin-bottom:10px">${date}</h2>
+    <label>Monitor reading</label>
+    <select id="dlgMon">
+      <option value="">No test</option>
+      <option value="L" ${e.monitor==="L"?"selected":""}>Low</option>
+      <option value="H" ${e.monitor==="H"?"selected":""}>High</option>
+      <option value="P" ${e.monitor==="P"?"selected":""}>Peak</option>
+    </select>
+    <label>LH strip</label>
+    <select id="dlgLh">
+      <option value="">Not done</option>
+      <option value="neg" ${e.lh==="neg"?"selected":""}>Negative</option>
+      <option value="pos" ${e.lh==="pos"?"selected":""}>Positive</option>
+    </select>
+    <label>Bleeding</label>
+    <select id="dlgBleed">
+      ${["None","Spotting","Light/Moderate","Heavy"].map((t,i)=>`<option value="${i}" ${ (e.bleeding||0)===i?"selected":""}>${t}</option>`).join("")}
+    </select>
+    <div class="checkline"><input type="checkbox" id="dlgNew" ${e.newCycle?"checked":""}><label for="dlgNew" style="margin:0;color:var(--ink)">First day of new cycle</label></div>
+    <div class="checkline"><input type="checkbox" id="dlgInter" ${e.intercourse?"checked":""}><label for="dlgInter" style="margin:0;color:var(--ink)">Intercourse</label></div>
+    <label>Notes</label>
+    <textarea id="dlgNotes">${e.notes||""}</textarea>
+    <div style="display:flex;gap:8px">
+      <button class="btn" id="dlgSave">Save</button>
+      <button class="btn secondary" id="dlgCancel">Cancel</button>
+    </div>`;
+  dlg.showModal();
+  document.getElementById("dlgCancel").onclick = () => dlg.close();
+  document.getElementById("dlgSave").onclick = () => {
+    updEntry(date, {
+      monitor: document.getElementById("dlgMon").value || null,
+      lh: document.getElementById("dlgLh").value || null,
+      bleeding: parseInt(document.getElementById("dlgBleed").value),
+      newCycle: document.getElementById("dlgNew").checked,
+      intercourse: document.getElementById("dlgInter").checked,
+      notes: document.getElementById("dlgNotes").value
+    });
+    dlg.close();
+    renderCalendar();
+  };
+}
+
+/* ---------- Cycles tab ---------- */
+function renderCycles() {
+  const el = document.getElementById("tab-cycles");
+  const cycles = ENGINE.getCycles(state.entries, state.settings, todayStr);
+  const statuses = ENGINE.computeStatuses(state.entries, state.settings, todayStr);
+  let rows = "";
+  for (const c of cycles) {
+    const end = c.end ? ENGINE.addDays(c.end, -1) : "ongoing";
+    const len = c.end ? ENGINE.diffDays(c.start, c.end) : ENGINE.diffDays(c.start, todayStr) + 1;
+    let peak = "—";
+    for (let d = c.start; d <= (c.end ? ENGINE.addDays(c.end,-1) : todayStr); d = ENGINE.addDays(d,1)) {
+      if (state.entries[d] && state.entries[d].monitor === "P") { peak = "day " + (ENGINE.diffDays(c.start,d)+1); break; }
+    }
+    const fw = c.num >= 1 ? "day " + ENGINE.fwStartDay(c.num, c.num >= 7 ? ENGINE.earliestPeakLast6(state.entries,cycles,c.num) : null) : "High/Peak driven";
+    rows += `<tr><td>${c.num === 0 ? "Cycle 0 (PP)" : "Cycle " + c.num}</td><td>${c.start}</td><td>${end}</td><td>${len}${c.end?"":"+"} days</td><td>${peak}</td><td>${fw}</td></tr>`;
+  }
+  el.innerHTML = `
+    <div class="card">
+      <h2>Cycle history</h2>
+      <table>
+        <tr><th>Cycle</th><th>Start</th><th>End</th><th>Length</th><th>First Peak</th><th>Fertile start rule</th></tr>
+        ${rows}
+      </table>
+      <p class="muted" style="margin-top:10px">Cycle 0 runs from your start date until the first marked period. After 6 post-menses cycles, the engine switches to the regular-cycle Marquette algorithm (earlier of day 6 or earliest Peak − 6 across the last 6 cycles).</p>
+    </div>`;
+}
+
+/* ---------- Data tab ---------- */
+function renderData() {
+  const el = document.getElementById("tab-data");
+  el.innerHTML = `
+    <div class="card">
+      <h2>Settings</h2>
+      <div class="row">
+        <div>
+          <label>Tracking start date (postpartum, when testing began)</label>
+          <input type="date" id="setStart" value="${state.settings.startDate||""}">
+        </div>
+        <div>
+          <label>Cycle-0 monitor reset interval</label>
+          <select id="setReset">
+            <option value="10" ${state.settings.resetInterval==10?"selected":""}>Every 10 days (touchscreen monitor, recommended)</option>
+            <option value="20" ${state.settings.resetInterval==20?"selected":""}>Every 20 days (older monitor, original protocol)</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn" id="saveSettings">Save settings</button>
+    </div>
+    <div class="card">
+      <h2>About your data</h2>
+      <p class="muted">Your readings are saved automatically and kept safe in your tracking record — every entry you send is stored and version-tracked, so nothing is lost. You don't need to back anything up here.</p>
+    </div>`;
+  document.getElementById("saveSettings").onclick = () => {
+    state.settings.startDate = document.getElementById("setStart").value;
+    state.settings.resetInterval = parseInt(document.getElementById("setReset").value);
+    save(); alert("Saved.");
+  };
+}
+
+/* ---------- Monitor tab ---------- */
+function renderMonitor() {
+  document.getElementById("tab-monitor").innerHTML = `
+    <div class="card proto">
+      <h2>ClearBlue Fertility Monitor — daily procedure</h2>
+      <p class="muted">Distilled from the official instruction booklet. Purple boxes are Marquette-specific adjustments — the booklet is written for couples trying to conceive in regular cycles; we use the monitor differently.</p>
+
+      <h3>Every test morning (5 minutes)</h3>
+      <ol>
+        <li><b>Before the bathroom:</b> turn the monitor on inside your 6-hour Testing Window. Check it's asking for a test (test light flashes, "Test day" shown). Cycle days only advance when the Testing Window opens.</li>
+        <li><b>Collect first-morning urine</b> in a clean, dry container (the booklet recommends the dipping method over mid-stream).</li>
+        <li><b>Dip a test stick</b> — sampling end pointing down — for <b>15 seconds</b> (or hold in urine stream 3 seconds). Use only purple-and-white ClearBlue Fertility Monitor sticks, never expired or torn-foil ones.</li>
+        <li><b>Cap it:</b> take the cap off the handle, place it over the wet end, wipe excess urine off the casing. Keep it pointing down or flat — never tip the wet end up.</li>
+        <li><b>Insert immediately:</b> monitor on, flat surface, cut corner of the stick down, colored side on the right; push until it clicks. A countdown screen confirms it's reading.</li>
+        <li><b>Wait 5 minutes.</b> Don't pull the stick out during the countdown (that voids the test). The alarm sounds when done; remove and discard the stick (household trash, don't flush).</li>
+        <li><b>Read the result</b> — Low, High, or Peak — and log it in this app right away. Tap <b>Save &amp; email entry</b>.</li>
+      </ol>
+
+      <h3>What the readings mean</h3>
+      <ul>
+        <li><b>Low</b> — both hormones low. <i>For us: infertile day under the protocol (cycle 0 and pre-window days).</i></li>
+        <li><b>High</b> — estrogen rise detected; ovulation approaching. <i>For us: fertile — abstain.</i></li>
+        <li><b>Peak</b> — LH surge detected; ovulation within 24–36 h. The monitor shows Peak for 2 days automatically, then one automatic High day, regardless of test results. <i>For us: fertile — abstain through 3 full days after the last Peak day.</i></li>
+      </ul>
+
+      <div class="warn" style="background:var(--accent-bg);border-color:#cbbfe8;color:var(--accent)">
+        <b>Marquette note — Peak auto-days:</b> the 2nd Peak day and the High that follows are automatic, not measured. The protocol's "3 full days after the last Peak day" count already covers them — this app does that counting for you.
+      </div>
+
+      <h3>Setting up a cycle on the monitor</h3>
+      <ol>
+        <li>Press Menu → Set New Cycle. You can only set (or change/delete) a cycle on days 1–4.</li>
+        <li>Enter the date and time your period started (if it started overnight, use your usual wake time).</li>
+        <li>Set the 6-hour <b>Testing Window</b> so first-morning urine always falls inside it, weekends included (default 05:00–11:00). Optional: set the alarm for test days.</li>
+        <li>The monitor requests the first test on day 6 (day 6–9 in later cycles, as it learns) and asks for 10 tests — 20 if it hasn't found your Peak.</li>
+      </ol>
+
+      <div class="warn" style="background:var(--accent-bg);border-color:#cbbfe8;color:var(--accent)">
+        <b>Marquette note — Cycle 0 (no period yet):</b> the booklet assumes regular cycles, so the monitor stops asking for tests unless we trick it. <b>Every 10 days, set a "new cycle"</b> as if a period started (Menu → Set New Cycle), so it keeps requesting daily tests indefinitely. Log only the readings here — this app applies the postpartum rules, not the monitor.
+      </div>
+      <div class="warn" style="background:var(--accent-bg);border-color:#cbbfe8;color:var(--accent)">
+        <b>Marquette note — when your first real period arrives:</b> per the protocol, fully reset the monitor (Menu → Settings → <b>Reprogram</b> — this erases its memory; that's intentional), set a new cycle on day 1, and mark "First day of new cycle" in this app. Repeat the memory erase at the start of each of the first 6 cycles, so the monitor's learned thresholds don't carry stale postpartum data.
+      </div>
+      <div class="warn" style="background:var(--accent-bg);border-color:#cbbfe8;color:var(--accent)">
+        <b>Marquette note — "not for contraception":</b> the booklet says the monitor isn't intended to prevent pregnancy. That's true of the monitor alone — it's a conception aid. The avoiding-pregnancy effectiveness (98% correct use) comes from the Marquette protocol layered on top: the day-count rules, the fertile-window start days, and the Peak+3 count this app enforces.
+      </div>
+
+      <h3>Test sticks — the rules that matter</h3>
+      <ul>
+        <li>Use sticks in <b>sets of 10 from the same pack/LOT</b> — batches differ slightly in sensitivity and the monitor compares day-to-day readings. (Pairs neatly with 10-day cycle-0 resets.)</li>
+        <li>One use per stick, ever. Don't try to read the lines visually — they're calibrated for the monitor only.</li>
+        <li>You can only test when the monitor asks. If you miss a test, it estimates from stored data — but a miss near ovulation can cost you the Peak, so don't skip (this matters even more for avoiding than achieving).</li>
+      </ul>
+
+      <h3>If something goes wrong</h3>
+      <ul>
+        <li><b>"Test removed too soon" / test error:</b> you may retest in the same window — hold off drinking much liquid and test as late in the window as you can — or wait for tomorrow. Common causes: tip pointed up, too much or too little urine.</li>
+        <li><b>"Test cannot be identified":</b> wrong or non-ClearBlue stick — use the purple-and-white monitor sticks.</li>
+        <li><b>Battery warnings:</b> replace promptly with 2 new AA alkaline (LR6) — same brand, never rechargeable — or the monitor may force a reprogram and lose data. Insert positive end first; switch on afterwards so it self-checks.</li>
+        <li><b>Clean-slot symbol:</b> remove battery cover, push out the test carriage, clean slot and carriage with a barely damp cotton bud, reassemble.</li>
+        <li><b>Long stretch of Highs (up to 19 days) with no Peak:</b> known monitor behavior when no LH surge is detected — common postpartum. You're unlikely to be fertile that whole time, but for avoiding pregnancy follow this app's status, and keep testing.</li>
+      </ul>
+
+      <h3>Good to know</h3>
+      <ul>
+        <li>Results can be affected by: recent pregnancy/hCG, breastfeeding (expected in our case — that's what the protocol handles), PCOS, liver/kidney impairment, tetracycline antibiotics, hormonal treatments, clomiphene.</li>
+        <li>The monitor stores 6 cycles of calendar + summary; older data is overwritten. This app's email loop is the permanent record.</li>
+        <li>Don't share the monitor with another person — it personalizes to your hormones (and it's a hygiene issue).</li>
+        <li>ClearBlue helpline (US): 1-800-321-3279, Mon–Fri 8:30–17:00 ET.</li>
+      </ul>
+    </div>`;
+}
+
+/* ---------- Dashboard tab ---------- */
+function renderDashboard() {
+  const a = ENGINE.analytics(state.entries, state.settings, todayStr);
+  const el = document.getElementById("tab-dashboard");
+  const esc = s => (s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  if (!a.hasData) {
+    el.innerHTML = `<div class="card"><h2>Dashboard</h2><p class="muted">No readings logged yet. Once you start logging daily monitor results, this tab will show your trends, flags, and a daily AI consultant insight.</p></div>`;
+    return;
+  }
+
+  const dailyHtml = COMMENTARY.daily ? esc(COMMENTARY.daily).replace(/\n/g, "<br>") : "Your daily consultant insight will appear here after the next morning run.";
+  const weeklyBlock = COMMENTARY.weekly ? `<div class="card"><h2>Weekly cycle review</h2><div style="font-size:.92rem;line-height:1.55">${esc(COMMENTARY.weekly).replace(/\n/g, "<br>")}</div></div>` : "";
+
+  const t = a.trends;
+  const statCard = (label, val, sub) => `<div style="flex:1;min-width:118px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px"><div class="muted" style="font-size:.7rem;text-transform:uppercase;letter-spacing:.03em">${label}</div><div style="font-size:1.3rem;font-weight:700;margin-top:2px">${val}</div><div class="muted" style="font-size:.72rem">${sub || ""}</div></div>`;
+  const curLabel = a.current.cycle === 0 ? "Cycle 0 (postpartum)" : "Cycle " + a.current.cycle;
+  const stats = `<div class="row" style="gap:10px">
+    ${statCard("Current", a.current.dayOfCycle ? ("Day " + a.current.dayOfCycle) : "—", curLabel)}
+    ${statCard("Avg cycle", t.cycleLengthAvg != null ? t.cycleLengthAvg + " d" : "—", t.cycleLengthDirection !== "n/a" ? t.cycleLengthDirection : "need 2+ cycles")}
+    ${statCard("Avg luteal", t.lutealAvg != null ? t.lutealAvg + " d" : "—", "post-Peak phase")}
+    ${statCard("Avg Peak day", t.peakDayAvg != null ? "Day " + t.peakDayAvg : "—", "of cycle")}
+    ${statCard("Testing", a.adherence.pct + "%", a.adherence.testedDays + "/" + a.adherence.elapsedDays + " days")}
+  </div>`;
+
+  const fc = { alert: ["var(--red-bg)", "var(--red)", "#e8c4bf"], caution: ["var(--yellow-bg)", "var(--yellow)", "#e6d9a8"], info: ["var(--accent-bg)", "var(--accent)", "#cbbfe8"] };
+  const flagsHtml = a.flags.length ? a.flags.map(f => { const c = fc[f.level] || fc.info; return `<div style="background:${c[0]};color:${c[1]};border:1px solid ${c[2]};border-radius:8px;padding:9px 12px;font-size:.85rem;margin-bottom:6px"><b>${f.level.toUpperCase()}</b> — ${esc(f.text)}</div>`; }).join("") : `<p class="muted">No flags right now — keep logging daily.</p>`;
+
+  const completed = a.cycles.filter(c => c.num >= 1 && !c.ongoing);
+  function barChart(items) {
+    if (!items.length) return `<p class="muted">Not enough completed cycles yet.</p>`;
+    const W = Math.max(260, items.length * 54), H = 150, padB = 26, padT = 16, max = Math.max(...items.map(i => i.v), 1);
+    const bw = Math.min(40, (W / items.length) * 0.55);
+    let bars = "";
+    items.forEach((it, i) => {
+      const x = (i + 0.5) * (W / items.length), bh = (H - padB - padT) * (it.v / max), y = H - padB - bh;
+      bars += `<rect x="${(x - bw / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${it.color}"></rect>`;
+      bars += `<text x="${x.toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" font-size="11" fill="var(--ink)">${it.v}</text>`;
+      bars += `<text x="${x.toFixed(1)}" y="${H - padB + 14}" text-anchor="middle" font-size="10" fill="var(--muted)">${it.label}</text>`;
+    });
+    return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;height:auto">${bars}</svg>`;
+  }
+  const lenItems = completed.map(c => ({ label: "C" + c.num, v: c.length, color: c.ovulatory ? "var(--green)" : "var(--muted)" }));
+  const lutItems = completed.filter(c => c.lutealPhase != null).map(c => ({ label: "C" + c.num, v: c.lutealPhase, color: "var(--accent)" }));
+
+  const cyc = ENGINE.cycleForDate(ENGINE.getCycles(state.entries, state.settings, todayStr), todayStr);
+  let cells = "", n = 0;
+  for (let d = cyc.start; d <= todayStr && n < 60; d = ENGINE.addDays(d, 1), n++) {
+    const e = state.entries[d] || {}, m = e.monitor;
+    const col = m === "L" ? "var(--green)" : m === "H" ? "var(--yellow)" : m === "P" ? "var(--red)" : "var(--gray-bg)";
+    cells += `<div title="${d}" style="flex:0 0 auto;width:18px;text-align:center"><div style="height:18px;border-radius:3px;background:${col};border:1px solid var(--border)"></div><div style="font-size:.6rem;color:var(--muted)">${n + 1}</div></div>`;
+  }
+  const timeline = `<div style="display:flex;gap:3px;overflow-x:auto;padding:4px 0">${cells}</div>`;
+
+  el.innerHTML = `
+    <div class="card" style="border-color:var(--accent)">
+      <h2>Consultant insight</h2>
+      <p class="muted" style="font-size:.74rem;margin-bottom:8px">${COMMENTARY.updated ? ("Updated " + esc(COMMENTARY.updated)) : "Awaiting first morning analysis"} · advisory only — not a substitute for your instructor or provider</p>
+      <div style="font-size:.95rem;line-height:1.6">${dailyHtml}</div>
+    </div>
+    ${weeklyBlock}
+    <div class="card"><h2>At a glance</h2>${stats}</div>
+    <div class="card"><h2>Watch list</h2>${flagsHtml}</div>
+    <div class="card"><h2>Cycle length</h2><p class="muted" style="font-size:.78rem">Green = ovulatory (Peak seen); grey = no Peak detected.</p>${barChart(lenItems)}</div>
+    <div class="card"><h2>Luteal phase length</h2><p class="muted" style="font-size:.78rem">Days from the last Peak to the next period. Under ~10 days is worth watching.</p>${barChart(lutItems)}</div>
+    <div class="card"><h2>This cycle — hormone timeline</h2><p class="muted" style="font-size:.78rem">Green Low · Yellow High · Red Peak · grey untested. Day-of-cycle below each cell.</p>${timeline}</div>`;
+}
+
+/* ---------- Protocol tab ---------- */
+function renderProtocol() {
+  document.getElementById("tab-protocol").innerHTML = `
+    <div class="card proto">
+      <h2>The protocol this engine follows</h2>
+      <h3>Phase 1 — Cycle 0 (breastfeeding, no period yet)</h3>
+      <ol>
+        <li>Set the monitor up in artificial cycles so it keeps asking for tests: reset every 10 days (touchscreen) or 20 days (older monitor), fast-forwarding past the no-test days.</li>
+        <li>Test first-morning urine at least every other day; once you see a <b>High</b>, test every day.</li>
+        <li><b>To avoid pregnancy: no intercourse on High and Peak days, and for 3 full days after the last Peak day.</b> Low days are available.</li>
+        <li>Days you didn't test are only safe if the most recent reading was Low; longer gaps show as Caution here.</li>
+      </ol>
+      <h3>Phase 2 — First 6 cycles after your period returns</h3>
+      <ol>
+        <li>On day 1 of your period, reset the monitor fully (erase memory) and mark "First day of new cycle" here.</li>
+        <li>Test every day the monitor requests (from day 6).</li>
+        <li>Fertile window <b>starts</b>: cycle 1 → day 10, cycle 2 → day 9, cycle 3 → day 8, cycle 4 → day 7, cycle 5 &amp; 6 → day 6 — or on the first High, if that comes earlier.</li>
+        <li>Fertile window <b>ends</b> 3 full days after the last Peak day.</li>
+        <li>Optional: second LH strip test in the evening from day 6 (a positive counts as a Peak).</li>
+        <li>If the luteal phase passes 19 days, take a pregnancy test.</li>
+      </ol>
+      <h3>Phase 3 — Regular cycles (cycle 7 onward)</h3>
+      <ol>
+        <li>Fertile window starts on the <b>earlier</b> of day 6 or (earliest Peak day in the last 6 cycles − 6).</li>
+        <li>Fertile window ends 3 full days after the last Peak day.</li>
+      </ol>
+      <h3>Caution rules added by this engine (more conservative than minimum protocol)</h3>
+      <ul>
+        <li>Highs that never resolve into a Peak stay marked fertile/caution until several days of Lows follow.</li>
+        <li>A High/Peak appearing after the closed Peak+3 window flags caution (possible second surge or anovulatory wave).</li>
+        <li>Moderate/heavy bleeding in Cycle 0 prompts you to consider whether menses has returned.</li>
+      </ul>
+      <h3>Sources</h3>
+      <ul>
+        <li>Bouchard T, Fehring RJ, Schneider M. <i>Efficacy of a new postpartum transition protocol for avoiding pregnancy.</i> J Am Board Fam Med 2013;26(1):35–44.</li>
+        <li>Schneider MM, Fehring RJ, Bouchard TP. <i>Effectiveness of a Postpartum Breastfeeding Protocol for Avoiding Pregnancy.</i> Linacre Q 2023;90(2):182–93. (Correct use ≈98%, typical use ≈96% over 12 cycles.)</li>
+        <li>Fehring RJ, Barron ML, Schneider M. <i>Protocol for determining fertility while breastfeeding and not in cycles.</i> Fertil Steril 2005;84:805–7.</li>
+      </ul>
+      <p class="muted">Educational aid only — not medical advice. Consider periodic review with a certified Marquette instructor or healthcare provider, especially if cycles behave unexpectedly.</p>
+    </div>`;
+}
+
+/* ---------- render dispatcher ---------- */
+function render(tab) {
+  if (tab === "today") renderToday();
+  else if (tab === "dashboard") renderDashboard();
+  else if (tab === "calendar") renderCalendar();
+  else if (tab === "cycles") renderCycles();
+  else if (tab === "data") renderData();
+  else if (tab === "monitor") renderMonitor();
+  else if (tab === "protocol") renderProtocol();
+}
+render("today");
+</script>
+</body>
+</html>
